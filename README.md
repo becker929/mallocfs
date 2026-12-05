@@ -90,6 +90,10 @@ sudo swapoff /mallocfs.swap && sudo rm /mallocfs.swap
 
 No. Linux already ships `tmpfs`, which does this properly. Use that.
 
+## License
+
+MIT. See [LICENSE](LICENSE). The warranty disclaimer is sincere.
+
 ## Glossary
 
 - **FUSE**: Filesystem in Userspace. It lets an ordinary program act as a filesystem.
