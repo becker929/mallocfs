@@ -5,6 +5,7 @@
  * Durability is provided by swap. fsync() is implemented as optimism.
  *
  *   build:  make
+ *   test:   make test
  *   mount:  ./mallocfs -f /mnt/malloc
  *   umount: fusermount3 -u /mnt/malloc   (this is also `rm -rf`)
  */
@@ -70,6 +71,8 @@ static int m_getattr(const char *path, struct stat *st, struct fuse_file_info *f
     st->st_mode = n->mode;
     st->st_nlink = S_ISDIR(n->mode) ? 2 : 1;
     st->st_size = n->size;
+    st->st_blocks = (n->size + 511) / 512;       /* so `du` tells the truth, unlike `df` */
+    st->st_blksize = 4096;
     st->st_uid = getuid();
     st->st_gid = getgid();
     st->st_mtime = st->st_atime = st->st_ctime = n->mtime;
@@ -213,6 +216,7 @@ static const struct fuse_operations ops = {
 int main(int argc, char *argv[]) {
     /* -s: single-threaded. concurrency control is a skill issue we have opted out of */
     char *args[argc + 2];
+    root.mtime = time(NULL);
     for (int i = 0; i < argc; i++) args[i] = argv[i];
     args[argc] = "-s";
     args[argc + 1] = NULL;
